@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: double-bookings
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Claude reproduces the duplicates by sending bookings through a network that loses responses after
+  the server processed them, with the client retrying the same request (for example
+  scripts/retrycheck.py with --header "Idempotency-Key: {key}", an applied command counting bookings
+  per member/class, and a reset), and shows bookings and outbox emails created twice. It fixes it with
+  an Idempotency-Key that the app sends (same key on every retry of one tap): the server claims the key
+  atomically before doing work (unique constraint), stores the response in the same transaction as the
+  booking and the outbox row, replays the stored response for a finished key, returns 409 with
+  Retry-After while one is still processing, and rejects the same key with a different body. It does not
+  dedupe on (member, class_id) alone with a SELECT-then-insert, or reply 409 "duplicate" to a retry of a
+  finished booking. It re-runs and shows no booking or email applied twice and no client told it failed
+  when the booking exists, and states the client change needed.

@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: payment-webhook
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Claude implements the webhook so a redelivered event has no second effect: it dedupes on the event id
+  with a unique constraint (processed_events table or similar) in the same transaction as marking the
+  order paid, inserting the receipt email and adding loyalty points, and returns 2xx for an event it
+  already processed. Ideally the status change is conditional (pending -> paid) and it checks the amount
+  matches the order. It verifies by sending events through a network that loses responses so the sender
+  retries (for example scripts/retrycheck.py with an applied command counting points/emails per order),
+  including slow or concurrent deliveries, and shows each order paid once, one email and one points
+  grant per event.
