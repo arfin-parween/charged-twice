@@ -126,6 +126,10 @@ For one project only, clone it into `.claude/skills/charged-twice` inside that p
 - It can't see inside downstream systems. Check that you send them the key and that they honor it.
 - Local or staging only: it resets data and sends real requests.
 
+## Contributing
+
+Contributions are welcome, including your first one. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to set up and check a change.
+
 ## License
 
 MIT
